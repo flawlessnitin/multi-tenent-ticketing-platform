@@ -18,23 +18,22 @@ model User {
   email String @unique
 
   // Profile
-  firstName String
-  lastName  String
+  firstName   String
+  lastName    String
   phoneNumber String?
-  avatarUrl String?
+  avatarUrl   String?
 
   // Authorization
   roles UserRole[]
-  status UserStatus
+  status UserStatus @default(ACTIVE)
 
   // Relationships
-
+  eventsCreated Event[]
 
   // Audit
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
-
 
 enum UserRole {
   ADMIN
@@ -45,4 +44,77 @@ enum UserRole {
 enum UserStatus {
   ACTIVE
   SUSPENDED
+}
+
+model Event {
+  // Identity
+  id   String @id @default(uuid())
+  slug String @unique
+
+  // Content
+  title         String
+  description   String  @db.Text
+  coverImageUrl String?
+
+  // Schedule
+  startAt DateTime
+  endAt   DateTime
+
+  // Location
+  venueName  String
+  address    String?
+  city       String?
+  state      String?
+  country    String?
+  postalCode String?
+
+  // Lifecycle
+  status EventStatus @default(DRAFT)
+
+  // Relationships
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+  ticketTypes TicketType[]
+
+  // Audit
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  @@index([createdById])
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ENDED
+}
+
+model TicketType {
+
+  // Identity
+  id String @id @default(uuid())
+
+  // Product
+  name        String
+  description String? @db.Text
+
+  // Pricing
+  price Decimal @db.Decimal(10, 2)
+
+  // Inventory
+  capacity Int
+
+  // Sale Window
+  salesStartAt DateTime?
+  salesEndAt   DateTime?
+
+  // Relationships
+  eventId String
+  event   Event @relation(fields: [eventId], references: [id])
+
+  // Audit
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([eventId])
 }
