@@ -1,36 +1,204 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎟️ Multi-Tenant Ticketing Platform
+
+A modern, production-oriented event ticketing platform built with **Next.js**, **Prisma**, and **PostgreSQL**.
+
+The goal of this project is to build a scalable ticketing system that supports multiple organizers, secure authentication, online payments, QR-based ticket validation, and a clean multi-tenant architecture.
+
+> **Status:** 🚧 Active Development
+
+---
+
+## Features
+
+### Authentication
+
+- Credentials Authentication
+- OAuth Providers (Google, GitHub)
+- Auth.js + Prisma Adapter
+- Role-Based Authorization
+- Session Management
+
+### Event Management
+
+- Create and manage events
+- Ticket types
+- Capacity management
+- Sales windows
+- Event publishing workflow
+
+### Ticketing
+
+- QR Code Tickets
+- Ticket ownership
+- Check-in validation
+- Ticket lifecycle management
+
+### Payments
+
+- Razorpay integration
+- Payment tracking
+- Order management
+- Payment verification
+
+### Future Scope
+
+- Email verification
+- Password reset
+- WebAuthn / Passkeys
+- Coupons & Discounts
+- Analytics Dashboard
+- Organizer Dashboard
+- Waitlist
+- Refund Management
+
+---
+
+## Tech Stack
+
+### Frontend
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+
+### Backend
+
+- Next.js Route Handlers
+- Auth.js
+- Prisma ORM
+- PostgreSQL
+- Redis
+
+### Infrastructure
+
+- Docker
+- Docker Compose
+
+---
+
+## Database
+
+The project currently contains models for:
+
+- User
+- Account
+- Session
+- VerificationToken
+- Authenticator
+- Event
+- TicketType
+- Order
+- OrderItem
+- Ticket
+- Payment
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Clone
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd multi-tenent-ticketing-platform
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Install
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Environment
 
-## Learn More
+Create a `.env` file.
 
-To learn more about Next.js, take a look at the following resources:
+```env
+DATABASE_URL=
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+AUTH_SECRET=
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+AUTH_URL=http://localhost:3000
+```
 
-## Deploy on Vercel
+### Start Infrastructure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+docker compose up -d
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Run Migrations
+
+```bash
+pnpm prisma migrate dev
+```
+
+### Seed Database
+
+```bash
+pnpm tsx prisma/seed.ts
+```
+
+### Start Development Server
+
+```bash
+pnpm dev
+```
+
+---
+
+## Project Structure
+
+```
+app/
+lib/
+modules/
+prisma/
+public/
+```
+
+---
+
+## Development Roadmap
+
+- [x] Project setup
+- [x] Docker infrastructure
+- [x] Prisma schema
+- [x] Database migrations
+- [x] Seed data
+- [x] Environment validation
+
+### In Progress
+
+- [ ] Authentication
+- [ ] Login
+- [ ] Registration
+- [ ] Protected routes
+
+### Upcoming
+
+- [ ] Event CRUD
+- [ ] Ticket purchasing
+- [ ] Razorpay integration
+- [ ] QR generation
+- [ ] Ticket check-in
+- [ ] Organizer dashboard
+- [ ] Customer dashboard
+
+---
+
+## Design Goals
+
+- Production-ready architecture
+- Clean project structure
+- Strong type safety
+- Scalable database design
+- Multi-tenant friendly
+- Security-first implementation
+
+---
+
+## License
+
+MIT
