@@ -52,13 +52,14 @@ enum PaymentGateway {
 }
 
 //
-// USER
+// Authenticator
 //
 
 model User {
   // Identity
-  id    String @id @default(uuid())
-  email String @unique
+  id           String  @id @default(uuid())
+  email        String  @unique @db.VarChar(255)
+  passwordHash String? @map("password_hash")
 
   // Profile
   firstName   String
@@ -71,9 +72,12 @@ model User {
   status UserStatus @default(ACTIVE)
 
   // Relationships
-  organizedEvents Event[]  @relation("OrganizerEvents")
-  orders          Order[]  @relation("CustomerOrders")
+  organizedEvents Event[]         @relation("OrganizerEvents")
+  orders          Order[]         @relation("CustomerOrders")
+  accounts        Account[]
+  sessions        Session[]
   tickets         Ticket[]
+  authenticators  Authenticator[]
 
   // Audit
   createdAt DateTime @default(now())
@@ -83,6 +87,72 @@ model User {
   @@map("users")
 }
 
+model Account {
+  // Identity
+  id                String  @id @default(uuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refreshToken      String? @map("refresh_token") @db.Text
+  accessToken       String? @map("access_token") @db.Text
+  expiresAt         Int?    @map("expires_at")
+  tokenType         String? @map("token_type")
+  scope             String?
+  idToken           String? @map("id_token") @db.Text
+  sessionState      String? @map("session_state") @db.Text
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@index([identifier])
+  @@map("verification_tokens")
+}
+
+model Authenticator {
+  // Identity
+  id String @id @default(uuid())
+
+  // WebAuthn Credential
+  credentialId         String  @unique @map("credential_id")
+  credentialPublicKey  String  @map("credential_public_key") @db.Text
+  counter              Int
+  credentialDeviceType String  @map("credential_device_type")
+  credentialBackedUp   Boolean @map("credential_backed_up")
+  transports           String?
+
+  // Relationships
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Audit
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, credentialId])
+  @@index([userId])
+  @@map("authenticators")
+}
+
 //
 // EVENT
 //
@@ -90,7 +160,7 @@ model User {
 model Event {
   // Identity
   id   String @id @default(uuid())
-  slug String @unique
+  slug String @unique @db.VarChar(200)
 
   // Content
   title         String  @db.VarChar(150)
@@ -236,7 +306,7 @@ model OrderItem {
 model Ticket {
   // Identity
   id     String       @id @default(uuid())
-  qrCode String       @unique
+  qrCode String       @unique @db.VarChar(255)
   // Lifecycle
   status TicketStatus @default(ACTIVE)
 
@@ -274,10 +344,10 @@ model Payment {
   // Gateway
   gateway          PaymentGateway
   gatewayPaymentId String?        @unique
-  gatewayOrderId   String?
+  gatewayOrderId   String?        @unique
 
   // Razorpay HMAC signature used for verification
-  gatewaySignature String?
+  gatewaySignature String? @map("gateway_signature")
 
   // Financial
   amount Decimal @db.Decimal(10, 2)
