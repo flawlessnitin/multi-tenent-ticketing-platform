@@ -1,7 +1,7 @@
 import argon2 from "argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/app/generated/prisma/client";
-import { UserRole, UserStatus } from "../app/generated/prisma/enums";
+import { PrismaClient } from "../src/generated/client.js";
+import { UserRole, UserStatus } from "../src/generated/enums.js";
 
 const prisma = new PrismaClient({
     adapter: new PrismaPg({
