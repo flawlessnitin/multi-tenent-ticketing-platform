@@ -13,7 +13,7 @@
     "db:seed": "pnpm --filter @ticketing/db db:seed"
   },
   "devDependencies": {
-    "oxlint": "^1.79.0",
+    "oxlint": "1.78.0",
     "typescript": "^7.0.2"
   }
 }
