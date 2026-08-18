@@ -25,7 +25,7 @@ These were settled during brainstorming. Recorded with their reasoning so they a
 | # | Decision | Reasoning |
 |---|---|---|
 | D1 | `apps/api` is a **standalone HTTP server**, not Next route handlers | The backend must be independently deployable and usable by a future mobile client. |
-| D2 | **Fastify** | Chosen over Hono/Nest/Express. Pairs with the existing zod via `fastify-type-provider-zod`. |
+| D2 | **Fastify** | Chosen over Hono/Nest/Express. **Amended during planning:** `fastify-type-provider-zod@7` declares `@fastify/swagger` and `openapi-types` as *required* peers (no `peerDependenciesMeta`), which drags a whole OpenAPI stack in to validate two request bodies. Dropped — handlers call `schema.safeParse(request.body)` directly instead. Same validation, three fewer dependencies. |
 | D3 | **Auth moves into the API**; `next-auth` is removed | One source of truth for identity. `next-auth@4` only runs inside Next, so it cannot follow the backend out. |
 | D4 | **TypeScript 7 is kept** | User's explicit choice. Costs are contained — see §6. |
 | D5 | **Lean structure, no orchestrator** | 5 packages. pnpm workspaces + `tsc --build` project references cover ordering and incrementality. Turborepo drops in later as one file if builds get slow. |
@@ -136,7 +136,16 @@ the type makes it unrepresentable.
 
 Owns the schema, all migrations, the seed, and the client singleton. Consumed by `apps/api` only.
 
-- Generator `output` changes from `../app/generated/prisma` to `../src/generated/prisma`.
+- Generator `output` changes from `../app/generated/prisma` to `../src/generated/prisma`, and
+  **gains `moduleFormat = "esm"` + `importFileExtension = "js"`**. This is mandatory, not
+  cosmetic: the `prisma-client` generator emits TypeScript *source*, which `packages/db` must
+  compile. By default it emits extensionless relative imports (`from "./enums"`), and `tsc`
+  does not rewrite import specifiers — so the emitted JS would fail to resolve under Node ESM.
+  With `importFileExtension = "js"` it emits `from "./enums.js"` and the output runs.
+  Verified end to end: generate → `tsc --build` (nodenext, composite) → `node` loads `dist/`,
+  constructs `PrismaClient`, and resolves the enums.
+- Note for anyone editing the schema: Prisma 7 **rejects** `url` inside the `datasource` block
+  (`P1012`). The connection URL lives only in `prisma.config.ts`.
 - `src/client.ts` is today's `lib/prisma.ts`, with its `@/lib/env` import replaced by a
   `DATABASE_URL` argument — the package must not own env validation, because the app does.
 - `src/index.ts` re-exports `prisma` plus the model types and enums `apps/api` needs
@@ -271,11 +280,13 @@ Deleted: `app/api/auth/[...nextauth]/route.ts`, `modules/auth/auth.config.ts`, a
 
 - `pnpm-workspace.yaml` gains a real `packages:` list. Without it pnpm 9 refuses to run **any**
   command in this directory (BASELINE §5).
-- Root `package.json` pins `"packageManager": "pnpm@10"` (corepack 0.34.6 is present) so the
-  existing `allowBuilds:` block is valid. `argon2` and `@prisma/engines` genuinely need build
-  scripts, so the allowlist carries forward.
+- Root `package.json` pins `"packageManager": "pnpm@11.22.0"` (corepack 0.34.6 is present).
+  The existing `allowBuilds:` map is a **pnpm 11** field, so pinning 11 makes the current file
+  valid as written rather than needing translation. `argon2` and `@prisma/engines` genuinely
+  need build scripts, so the allowlist carries forward untouched.
   **Fallback if corepack is uncooperative:** stay on pnpm 9, add `packages:`, drop
-  `allowBuilds` (pnpm 9 runs build scripts by default).
+  `allowBuilds` (pnpm 9 runs build scripts by default). Either way the check is behavioural,
+  not textual: after install, `argon2` must load natively.
 - `.env.example` is added — `DATABASE_URL`, `SESSION_SECRET`, `WEB_ORIGIN`,
   `NEXT_PUBLIC_API_URL`, `REDIS_URL`. A fresh clone currently cannot run anything (BASELINE §1).
 - `.gitignore` updated: `app/generated/prisma` → `packages/db/src/generated`, plus `dist/`.
