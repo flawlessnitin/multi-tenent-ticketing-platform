@@ -32,3 +32,11 @@ backend over HTTP only.
   resolve it from their own file location, not from cwd.
 - **pnpm 11** enforces `minimumReleaseAge`; very fresh package versions are
   rejected until they age out.
+
+- **Build is serialized** (`--workspace-concurrency=1`). Next cannot detect
+  TypeScript 7, so `next build` runs `pnpm add typescript` mid-build; in parallel
+  that mutates node_modules while other packages are emitting.
+- **Stop `pnpm dev` before building.** The package `dev` scripts run
+  `tsc --build --watch`, which will rewrite `dist/` underneath a concurrent build.
+- `pnpm clean:all` removes `dist`/`.next` **and** `tsconfig.tsbuildinfo`. Deleting
+  `dist` alone leaves tsc believing the project is up to date, and it emits nothing.

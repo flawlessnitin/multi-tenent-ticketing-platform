@@ -1,7 +1,0 @@
-{"timestamp":"00:00:07.210","source":"Server","level":"LOG","message":"It looks like you're trying to use TypeScript but do not have the required package(s) installed.\nInstalling dependencies\n\nIf you are not trying to use TypeScript, please remove the tsconfig.json file from your package root (and any TypeScript files in your app and pages directories).\n"}
-{"timestamp":"00:00:07.228","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:07.228","source":"Server","level":"LOG","message":"Installing devDependencies (pnpm):"}
-{"timestamp":"00:00:07.228","source":"Server","level":"LOG","message":"- typescript"}
-{"timestamp":"00:00:07.228","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:10.838","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:12.167","source":"Server","level":"LOG","message":""}

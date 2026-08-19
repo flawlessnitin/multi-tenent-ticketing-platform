@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint -c ../../.oxlintrc.json app src",
     "dev": "next dev",
-    "start": "next start"
+    "start": "next start",
+    "clean": "node -e \"for (const p of ['.next','tsconfig.tsbuildinfo']) require('node:fs').rmSync(p,{recursive:true,force:true})\""
   },
   "dependencies": {
     "@ticketing/common": "workspace:*",

@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 10, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/Nitin/Development/multi-tenant-ticketing-platform/apps/web/app/page.tsx"],"sourcesContent":["export default function Home() {\n\treturn <div>Hello World!</div>;\n}\n"],"names":["Home"],"mappings":";;;;;;AAAe,SAASA;IACvB,qBAAO,8WAAC;kBAAI;;;;;;AACb"}}]
-}
