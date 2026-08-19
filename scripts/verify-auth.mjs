@@ -19,7 +19,7 @@ async function call(path, options = {}) {
     headers: {
       "content-type": "application/json",
       ...(cookie ? { cookie } : {}),
-      ...(options.headers ?? {}),
+      ...options.headers,
     },
   });
   const setCookie = response.headers.getSetCookie?.() ?? [];
