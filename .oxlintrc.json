@@ -1,0 +1,12 @@
+{
+  "plugins": ["typescript", "unicorn", "react", "nextjs"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.next/**",
+    "**/src/generated/**"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "@ticketing/config/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "references": [
+    { "path": "../../packages/common" },
+    { "path": "../../packages/db" }
+  ],
+  "include": ["src/**/*"]
+}

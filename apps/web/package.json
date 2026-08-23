@@ -1,0 +1,29 @@
+{
+  "name": "@ticketing/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint -c ../../.oxlintrc.json app src",
+    "dev": "next dev",
+    "start": "next start",
+    "clean": "node -e \"for (const p of ['.next','tsconfig.tsbuildinfo']) require('node:fs').rmSync(p,{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@ticketing/common": "workspace:*",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@ticketing/config": "workspace:*",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "oxlint": "1.78.0",
+    "tailwindcss": "^4",
+    "typescript": "^7.0.2"
+  }
+}

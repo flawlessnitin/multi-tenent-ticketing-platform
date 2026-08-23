@@ -64,8 +64,8 @@ The goal of this project is to build a scalable ticketing system that supports m
 
 ### Backend
 
-- Next.js Route Handlers
-- Auth.js
+- Fastify 5
+- DB-backed sessions (argon2)
 - Prisma ORM
 - PostgreSQL
 - Redis
@@ -74,6 +74,7 @@ The goal of this project is to build a scalable ticketing system that supports m
 
 - Docker
 - Docker Compose
+- pnpm workspaces
 
 ---
 
@@ -112,14 +113,14 @@ pnpm install
 
 ### Environment
 
-Create a `.env` file.
+```bash
+cp .env.example .env
+```
 
-```env
-DATABASE_URL=
+Then fill in `DATABASE_URL` and generate a `SESSION_SECRET`:
 
-AUTH_SECRET=
-
-AUTH_URL=http://localhost:3000
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
 
 ### Start Infrastructure
@@ -128,22 +129,35 @@ AUTH_URL=http://localhost:3000
 docker compose up -d
 ```
 
-### Run Migrations
+### Generate the Prisma client, migrate, seed
 
 ```bash
-pnpm prisma migrate dev
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
 ```
 
-### Seed Database
-
-```bash
-pnpm tsx prisma/seed.ts
-```
-
-### Start Development Server
+### Start both dev servers
 
 ```bash
 pnpm dev
+```
+
+Next on http://localhost:3000, Fastify on http://localhost:4000.
+
+### Other commands
+
+```bash
+pnpm build                        # build every package
+pnpm typecheck                    # REQUIRED - next build does not typecheck
+pnpm lint                         # oxlint across the workspace
+pnpm --filter @ticketing/api dev  # one package only
+```
+
+### Verify auth end to end
+
+```bash
+node scripts/verify-auth.mjs
 ```
 
 ---
@@ -151,12 +165,16 @@ pnpm dev
 ## Project Structure
 
 ```
-app/
-lib/
-modules/
-prisma/
-public/
+apps/
+  web/        Next.js 16 frontend            :3000
+  api/        Fastify backend                :4000
+packages/
+  common/     shared zod contracts and DTOs
+  db/         Prisma schema, migrations, client
+  config/     shared tsconfig and lint bases
 ```
+
+`apps/web` talks to `apps/api` over HTTP and has no database access.
 
 ---
 
